@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: gym
+  datasource:
+    url: jdbc:mysql://localhost:3306/fish_gym
+    username: root
+    password: jz8180352.
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 100MB
+    mvc:
+      throw-exception-if-no-handler-found: true
+    web:
+      resources:
+        add-mappings: false
+
+mybatis:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-handlers-package: com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler
+
+logging:
+  level:
+    org.springframework.jdbc.support.JdbcTransactionManager: debug
+
+com:
+  jwt:
+    admin-secret-key: lushen
+    admin-ttl: 7200000
+    admin-token-name: admin-token
+    user-secret-key: lushen
+    user-ttl: 7200000
+    user-token-name: user-token
+
+
+  mvc:
+    throw-exception-if-no-handler-found: true
+  web:
+    resources:
+      add-mappings: false
+
+
+#默认值
+coach:
+  default:
+    hourlyRate: 100.00
+    status: "ACTIVE"
+    Rating: 5.00
+
+course:
+  default:
+    difficultyLevel: "BEGINNER"
+    status: "ACTIVE"

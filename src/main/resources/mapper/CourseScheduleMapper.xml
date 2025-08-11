@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.lushen.mapper.CourseScheduleMapper">
+
+    <!-- CourseSchedule 结果映射 -->
+    <resultMap id="CourseScheduleMap" type="com.lushen.pojo.entity.CourseSchedule">
+        <id property="id" column="id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="coachId" column="coach_id"/>
+        <result property="roomName" column="room_name"/>
+        <result property="scheduledDate" column="scheduled_date"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="maxParticipants" column="max_participants"/>
+        <result property="currentParticipants" column="current_participants"/>
+        <result property="status" column="status"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <!-- CourseScheduleListVo 结果映射 -->
+    <resultMap id="CourseScheduleListVoMap" type="com.lushen.pojo.vo.CourseScheduleListVo">
+        <id property="id" column="id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="courseName" column="courseName"/>
+        <result property="coachId" column="coach_id"/>
+        <result property="coachName" column="coachName"/>
+        <result property="roomName" column="room_name"/>
+        <result property="scheduledDate" column="scheduled_date"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="scheduleTime" column="scheduleTime"/>
+        <result property="duration" column="duration"/>
+        <result property="maxParticipants" column="max_participants"/>
+        <result property="currentParticipants" column="current_participants"/>
+        <result property="status" column="status"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <!-- 基础查询 -->
+    <select id="getById" resultMap="CourseScheduleMap">
+        SELECT * FROM course_schedules WHERE id = #{id}
+    </select>
+
+    <select id="getByCourseId" resultMap="CourseScheduleMap">
+        SELECT * FROM course_schedules WHERE course_id = #{courseId}
+    </select>
+
+    <select id="getByCoachId" resultMap="CourseScheduleMap">
+        SELECT * FROM course_schedules WHERE coach_id = #{coachId}
+    </select>
+
+    <select id="getAll" resultMap="CourseScheduleMap">
+        SELECT * FROM course_schedules
+    </select>
+
+    <select id="getByStatus" resultMap="CourseScheduleMap">
+        SELECT * FROM course_schedules WHERE status = #{status}
+    </select>
+
+    <select id="getByScheduledDate" resultMap="CourseScheduleMap">
+        SELECT * FROM course_schedules WHERE scheduled_date = #{scheduledDate}
+    </select>
+
+    <!-- 带详情的查询 -->
+    <select id="getAllWithDetails" resultMap="CourseScheduleListVoMap">
+        SELECT cs.*,
+               COALESCE(c.course_name, '未知课程') AS courseName,
+               COALESCE(u.real_name, '未知教练') AS coachName,
+               CONCAT(DATE_FORMAT(cs.scheduled_date, '%Y-%m-%d'), ' ', cs.start_time, '-', cs.end_time) AS scheduleTime,
+               TIMESTAMPDIFF(MINUTE, cs.start_time, cs.end_time) AS duration
+        FROM course_schedules cs
+        LEFT JOIN courses c ON cs.course_id = c.id
+        LEFT JOIN coaches coach ON cs.coach_id = coach.id
+        LEFT JOIN users u ON coach.user_id = u.id
+    </select>
+
+    <!-- 插入 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO course_schedules(course_id, coach_id, room_name, scheduled_date, start_time, end_time, max_participants, current_participants, status)
+        VALUES(#{courseId}, #{coachId}, #{roomName}, #{scheduledDate}, #{startTime}, #{endTime}, #{maxParticipants}, #{currentParticipants}, #{status})
+    </insert>
+
+    <!-- 更新 -->
+    <update id="update">
+        UPDATE course_schedules SET 
+            course_id = #{courseId}, 
+            coach_id = #{coachId}, 
+            room_name = #{roomName},
+            scheduled_date = #{scheduledDate}, 
+            start_time = #{startTime}, 
+            end_time = #{endTime}, 
+            max_participants = #{maxParticipants}, 
+            current_participants = #{currentParticipants}, 
+            status = #{status} 
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除 -->
+    <delete id="deleteById">
+        DELETE FROM course_schedules WHERE id = #{id}
+    </delete>
+
+</mapper>

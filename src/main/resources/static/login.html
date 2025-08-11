@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>登录测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; background:#f5f5f5; display:flex; height:100vh; align-items:center; justify-content:center; }
+        .card { background:#fff; padding:40px 50px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,.1); width:320px }
+        h2 { text-align:center; margin-bottom:25px }
+        input[type=text], input[type=password] { width:100%; padding:10px 12px; margin:8px 0 16px; border:1px solid #ccc; border-radius:4px; box-sizing:border-box }
+        button { width:100%; padding:10px; background:#007bff; color:#fff; border:none; border-radius:4px; cursor:pointer }
+        button:hover { background:#0056b3 }
+        #msg { margin-top:15px; text-align:center; color:#c00; font-size:14px }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>用户登录</h2>
+    <form id="loginForm">
+        <input type="text"     id="username" placeholder="用户名" required />
+        <input type="password" id="password" placeholder="密码"   required />
+        <button type="submit">登录</button>
+        <p id="msg"></p>
+    </form>
+</div>
+
+<script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        const msgBox   = document.getElementById('msg');
+
+        if (!username || !password) {
+            msgBox.textContent = '请输入用户名和密码';
+            return;
+        }
+
+        try {
+            const res = await fetch('http://localhost:8080/login', {
+                method : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body   : JSON.stringify({ username, password })
+            });
+            const json = await res.json();
+
+            if (json.code === 1) {
+                msgBox.style.color = '#080';
+                msgBox.textContent = `登录成功！欢迎 ${json.data.username}`;
+                // 保存 token 到本地存储
+                localStorage.setItem('token', json.data.token);
+                // 如需跳转主页：location.href = '/index.html';
+            } else {
+                msgBox.style.color = '#c00';
+                msgBox.textContent = json.msg || '登录失败';
+            }
+        } catch (err) {
+            msgBox.style.color = '#c00';
+            msgBox.textContent = '网络异常，请检查后端服务';
+        }
+    });
+</script>
+</body>
+</html>

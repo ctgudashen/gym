@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.lushen.mapper.CoachMapper">
+  <resultMap id="CoachResultMap" type="com.lushen.pojo.entity.Coach">
+    <id property="id" column="id"/>
+    <result property="userId" column="user_id"/>
+    <result property="coachNo" column="coach_no"/>
+    <result property="specialties" column="specialties"/>
+    <result property="experienceYears" column="experience_years"/>
+    <result property="hourlyRate" column="hourly_rate"/>
+    <result property="rating" column="rating"/>
+    <result property="status" column="status"/>
+    <result property="createdAt" column="created_at"/>
+    <result property="updatedAt" column="updated_at"/>
+  </resultMap>
+
+  <resultMap id="CoachListVoMap" type="com.lushen.pojo.vo.CoachListVo">
+    <id property="id" column="id"/>
+    <result property="userId" column="userId"/>
+    <result property="coachNo" column="coachNo"/>
+    <result property="name" column="name"/>
+    <result property="phone" column="phone"/>
+    <result property="email" column="email"/>
+    <result property="specialty" column="specialty"/>
+    <result property="experienceYears" column="experienceYears"/>
+    <result property="hourlyRate" column="hourlyRate"/>
+    <result property="rating" column="rating"/>
+    <result property="status" column="status"/>
+  </resultMap>
+
+  <select id="getById" parameterType="int" resultMap="CoachResultMap">
+    SELECT * FROM coaches WHERE id = #{id}
+  </select>
+
+  <select id="getByUserId" parameterType="int" resultMap="CoachResultMap">
+    SELECT * FROM coaches WHERE user_id = #{userId}
+  </select>
+
+  <select id="getByCoachNo" parameterType="string" resultMap="CoachResultMap">
+    SELECT * FROM coaches WHERE coach_no = #{coachNo}
+  </select>
+
+  <select id="getAll" resultMap="CoachResultMap">
+    SELECT * FROM coaches
+  </select>
+
+  <select id="getByStatus" parameterType="string" resultMap="CoachResultMap">
+    SELECT * FROM coaches WHERE status = #{status}
+  </select>
+
+  <insert id="insert" parameterType="com.lushen.pojo.entity.Coach">
+    INSERT INTO coaches(user_id, coach_no, specialties, experience_years, hourly_rate, rating, status, created_at, updated_at)
+    VALUES(#{userId}, #{coachNo}, #{specialties}, #{experienceYears}, #{hourlyRate}, #{rating}, #{status}, now(), now())
+  </insert>
+
+  <update id="update" parameterType="com.lushen.pojo.entity.Coach">
+    UPDATE coaches
+    SET specialties = #{specialties},
+        experience_years = #{experienceYears},
+        hourly_rate = #{hourlyRate},
+        rating = #{rating},
+        status = #{status},
+        updated_at = now()
+    WHERE id = #{id}
+  </update>
+
+  <delete id="deleteById" parameterType="int">
+    DELETE FROM coaches WHERE id = #{id}
+  </delete>
+
+  <select id="getAllWithUser" resultMap="CoachListVoMap">
+    SELECT c.id,
+           c.user_id AS userId,
+           c.coach_no AS coachNo,
+           u.real_name AS name,
+           u.phone AS phone,
+           u.email AS email,
+           c.specialties AS specialty,
+           c.experience_years AS experienceYears,
+           c.created_at AS hireDate,
+           c.hourly_rate AS hourlyRate,
+           c.rating AS rating,
+           c.status AS status
+    FROM coaches c
+    JOIN users u ON c.user_id = u.id
+  </select>
+</mapper>

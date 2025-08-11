@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健身中心管理系统 - 管理后台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; background: #f5f5f5; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .container { display: flex; min-height: calc(100vh - 60px); }
+        .sidebar { width: 250px; background: white; box-shadow: 2px 0 10px rgba(0,0,0,0.1); padding: 20px 0; }
+        .menu-item { padding: 15px 20px; cursor: pointer; transition: background 0.3s; border-left: 3px solid transparent; }
+        .menu-item:hover { background: #f8f9fa; border-left-color: #667eea; }
+        .menu-item.active { background: #e3f2fd; border-left-color: #667eea; color: #667eea; }
+        .main-content { flex: 1; padding: 20px; }
+        .content-header { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .logout-btn { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); color: white; padding: 8px 15px; border-radius: 5px; cursor: pointer; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>健身中心管理系统</h1>
+        <button class="logout-btn" onclick="logout()">退出登录</button>
+    </div>
+    
+    <div class="container">
+        <div class="sidebar">
+            <div class="menu-item active" onclick="showContent('dashboard')">仪表盘</div>
+            <div class="menu-item" onclick="showContent('members')">会员管理</div>
+            <div class="menu-item" onclick="showContent('coaches')">教练管理</div>
+            <div class="menu-item" onclick="showContent('courses')">课程管理</div>
+            <div class="menu-item" onclick="showContent('equipment')">设备管理</div>
+            <div class="menu-item" onclick="showContent('bookings')">预约管理</div>
+            <div class="menu-item" onclick="showContent('cards')">会员卡管理</div>
+        </div>
+        
+        <div class="main-content">
+            <div id="dashboard" class="content-section">
+                <div class="content-header">
+                    <h2>系统概览</h2>
+                    <p>欢迎使用健身中心管理系统</p>
+                </div>
+                <div style="text-align: center; padding: 50px;">
+                    <h3>功能模块</h3>
+                    <p>点击左侧菜单查看各功能模块</p>
+                </div>
+            </div>
+            
+            <div id="members" class="content-section hidden">
+                <div class="content-header">
+                    <h2>会员管理</h2>
+                    <p>管理会员信息和会员卡</p>
+                </div>
+                <div style="text-align: center; padding: 50px;">
+                    <p>会员管理功能待实现</p>
+                </div>
+            </div>
+            
+            <div id="coaches" class="content-section hidden">
+                <div class="content-header">
+                    <h2>教练管理</h2>
+                    <p>管理教练信息和排班</p>
+                </div>
+                <div style="text-align: center; padding: 50px;">
+                    <p>教练管理功能待实现</p>
+                </div>
+            </div>
+            
+            <div id="courses" class="content-section hidden">
+                <div class="content-header">
+                    <h2>课程管理</h2>
+                    <p>管理课程信息和安排</p>
+                </div>
+                <div style="text-align: center; padding: 50px;">
+                    <p>课程管理功能待实现</p>
+                </div>
+            </div>
+            
+            <div id="equipment" class="content-section hidden">
+                <div class="content-header">
+                    <h2>设备管理</h2>
+                    <p>管理健身设备</p>
+                </div>
+                <div style="text-align: center; padding: 50px;">
+                    <p>设备管理功能待实现</p>
+                </div>
+            </div>
+            
+            <div id="bookings" class="content-section hidden">
+                <div class="content-header">
+                    <h2>预约管理</h2>
+                    <p>管理课程预约</p>
+                </div>
+                <div style="text-align: center; padding: 50px;">
+                    <p>预约管理功能待实现</p>
+                </div>
+            </div>
+            
+            <div id="cards" class="content-section hidden">
+                <div class="content-header">
+                    <h2>会员卡管理</h2>
+                    <p>管理会员卡和充值</p>
+                </div>
+                <div style="text-align: center; padding: 50px;">
+                    <p>会员卡管理功能待实现</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showContent(section) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(section).classList.remove('hidden');
+            
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = '/login-simple.html';
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login-simple.html';
+            }
+        });
+    </script>
+</body>
+</html>

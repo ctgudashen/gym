@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lushen.mapper.MemberMapper">
+
+    <!-- 通用 resultMap：映射 members 表到实体 -->
+    <resultMap id="MemberResultMap" type="com.lushen.pojo.entity.Member">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="memberNo" column="member_no"/>
+        <result property="memberLevel" column="member_level"/>
+        <result property="emergencyContact" column="emergency_contact"/>
+        <result property="emergencyPhone" column="emergency_phone"/>
+        <result property="registrationDate" column="registration_date"/>
+        <result property="membershipStartDate" column="membership_start_date"/>
+        <result property="membershipEndDate" column="membership_end_date"/>
+        <result property="status" column="status"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <!-- 列表VO映射 -->
+    <resultMap id="MemberListVoMap" type="com.lushen.pojo.vo.MemberListVo">
+        <id property="id" column="id"/>
+        <result property="userId" column="userId"/>
+        <result property="memberNo" column="memberNo"/>
+        <result property="name" column="name"/>
+        <result property="phone" column="phone"/>
+        <result property="memberLevel" column="memberLevel"/>
+        <result property="status" column="status"/>
+        <result property="joinDate" column="joinDate"/>
+        <result property="expireDate" column="expireDate"/>
+    </resultMap>
+
+    <!-- 详情VO映射 -->
+    <resultMap id="MemberDetailVoMap" type="com.lushen.pojo.vo.MemberDetailVo">
+        <id property="id" column="id"/>
+        <result property="userId" column="userId"/>
+        <result property="memberNo" column="memberNo"/>
+        <result property="name" column="name"/>
+        <result property="phone" column="phone"/>
+        <result property="email" column="email"/>
+        <result property="memberLevel" column="memberLevel"/>
+        <result property="status" column="status"/>
+        <result property="registrationDate" column="registrationDate"/>
+        <result property="joinDate" column="joinDate"/>
+        <result property="expireDate" column="expireDate"/>
+    </resultMap>
+
+    <!-- 基础查询 -->
+    <select id="getById" parameterType="int" resultMap="MemberResultMap">
+        SELECT * FROM members WHERE id = #{id}
+    </select>
+
+    <select id="getByUserId" parameterType="int" resultMap="MemberResultMap">
+        SELECT * FROM members WHERE user_id = #{userId}
+    </select>
+
+    <select id="getByMemberNo" parameterType="string" resultMap="MemberResultMap">
+        SELECT * FROM members WHERE member_no = #{memberNo}
+    </select>
+
+    <select id="getAll" resultMap="MemberResultMap">
+        SELECT * FROM members
+    </select>
+
+    <select id="getByStatus" parameterType="string" resultMap="MemberResultMap">
+        SELECT * FROM members WHERE status = #{status}
+    </select>
+
+    <insert id="insert" parameterType="com.lushen.pojo.entity.Member">
+        INSERT INTO members(
+            user_id, member_no, member_level, emergency_contact, emergency_phone,
+            registration_date, membership_start_date, membership_end_date, status
+        ) VALUES (
+            #{userId}, #{memberNo}, #{memberLevel}, #{emergencyContact}, #{emergencyPhone},
+            #{registrationDate}, #{membershipStartDate}, #{membershipEndDate}, #{status}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.lushen.pojo.entity.Member">
+        UPDATE members
+        SET member_level = #{memberLevel},
+            emergency_contact = #{emergencyContact},
+            emergency_phone = #{emergencyPhone},
+            membership_end_date = #{membershipEndDate},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="int">
+        DELETE FROM members WHERE id = #{id}
+    </delete>
+
+    <!-- 连表：列表 -->
+    <select id="getAllWithUser" resultMap="MemberListVoMap">
+        SELECT 
+          m.id,
+          m.user_id AS userId,
+          m.member_no AS memberNo,
+          u.real_name AS name,
+          u.phone AS phone,
+          m.member_level AS memberLevel,
+          m.status AS status,
+          DATE_FORMAT(m.membership_start_date, '%Y-%m-%d') AS joinDate,
+          DATE_FORMAT(m.membership_end_date,   '%Y-%m-%d') AS expireDate
+        FROM members m
+        LEFT JOIN users u ON m.user_id = u.id
+    </select>
+
+    <!-- 连表：详情 -->
+    <select id="getDetailById" parameterType="int" resultMap="MemberDetailVoMap">
+        SELECT 
+          m.id,
+          m.user_id AS userId,
+          m.member_no AS memberNo,
+          u.real_name AS name,
+          u.phone AS phone,
+          u.email AS email,
+          m.member_level AS memberLevel,
+          m.status AS status,
+          DATE_FORMAT(m.registration_date, '%Y-%m-%d') AS registrationDate,
+          DATE_FORMAT(m.membership_start_date, '%Y-%m-%d') AS joinDate,
+          DATE_FORMAT(m.membership_end_date,   '%Y-%m-%d') AS expireDate
+        FROM members m
+        LEFT JOIN users u ON m.user_id = u.id
+        WHERE m.id = #{id}
+    </select>
+
+  <!-- 动态条件 + 分页：列表（对齐搜索栏：memberNo、memberLevel、status） -->
+  <sql id="MemberListSelect">
+    SELECT 
+      m.id,
+      m.user_id AS userId,
+      m.member_no AS memberNo,
+      u.real_name AS name,
+      u.phone AS phone,
+      m.member_level AS memberLevel,
+      m.status AS status,
+      DATE_FORMAT(m.membership_start_date, '%Y-%m-%d') AS joinDate,
+      DATE_FORMAT(m.membership_end_date,   '%Y-%m-%d') AS expireDate
+    FROM members m
+    LEFT JOIN users u ON m.user_id = u.id
+  </sql>
+
+  <select id="getListByQuery" resultMap="MemberListVoMap">
+    <include refid="MemberListSelect"/>
+    <where>
+      <if test="memberNo != null and memberNo != ''">
+        AND m.member_no = #{memberNo}
+      </if>
+      <if test="memberLevel != null and memberLevel != ''">
+        AND m.member_level = #{memberLevel}
+      </if>
+      <if test="status != null and status != ''">
+        AND m.status = #{status}
+      </if>
+      <if test="name != null and name != ''">
+        AND u.real_name LIKE CONCAT('%', #{name}, '%')
+      </if>
+      <if test="phone != null and phone != ''">
+        AND u.phone LIKE CONCAT('%', #{phone}, '%')
+      </if>
+      <if test="joinStart != null and joinStart != ''">
+        AND m.membership_start_date &gt;= #{joinStart}
+      </if>
+      <if test="joinEnd != null and joinEnd != ''">
+        AND m.membership_start_date &lt;= #{joinEnd}
+      </if>
+      <if test="expireStart != null and expireStart != ''">
+        AND m.membership_end_date &gt;= #{expireStart}
+      </if>
+      <if test="expireEnd != null and expireEnd != ''">
+        AND m.membership_end_date &lt;= #{expireEnd}
+      </if>
+    </where>
+    ORDER BY m.id DESC
+    LIMIT #{offset}, #{pageSize}
+  </select>
+
+  <select id="countByQuery" resultType="long">
+    SELECT COUNT(1)
+    FROM members m
+    LEFT JOIN users u ON m.user_id = u.id
+    <where>
+      <if test="memberNo != null and memberNo != ''">
+        AND m.member_no = #{memberNo}
+      </if>
+      <if test="memberLevel != null and memberLevel != ''">
+        AND m.member_level = #{memberLevel}
+      </if>
+      <if test="status != null and status != ''">
+        AND m.status = #{status}
+      </if>
+      <if test="name != null and name != ''">
+        AND u.real_name LIKE CONCAT('%', #{name}, '%')
+      </if>
+      <if test="phone != null and phone != ''">
+        AND u.phone LIKE CONCAT('%', #{phone}, '%')
+      </if>
+      <if test="joinStart != null and joinStart != ''">
+        AND m.membership_start_date &gt;= #{joinStart}
+      </if>
+      <if test="joinEnd != null and joinEnd != ''">
+        AND m.membership_start_date &lt;= #{joinEnd}
+      </if>
+      <if test="expireStart != null and expireStart != ''">
+        AND m.membership_end_date &gt;= #{expireStart}
+      </if>
+      <if test="expireEnd != null and expireEnd != ''">
+        AND m.membership_end_date &lt;= #{expireEnd}
+      </if>
+    </where>
+  </select>
+
+</mapper>
+
+
